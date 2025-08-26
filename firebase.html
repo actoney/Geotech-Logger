@@ -1,0 +1,851 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        :root {
+            --light-dvt-palette-qualitative-1: #245D63;
+            --dark-text-icon-primary: white;
+            --dark-button-cta-surface: white;
+            --dark-button-cta-text-icon: black;
+            --light-border-divider: rgba(22, 21, 19, 0.12);
+            --light-collection-header-text: #161513;
+            --light-text-icon-primary: #161513;
+            --light-background: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-background);
+            color: var(--light-text-icon-primary);
+        }
+
+        .header {
+            width: 100%;
+            padding: 36px 48px;
+            background: var(--light-dvt-palette-qualitative-1);
+            justify-content: space-between;
+            align-items: center;
+            display: flex;
+            box-sizing: border-box;
+        }
+
+        .header-title {
+            color: var(--dark-text-icon-primary);
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 36px;
+        }
+
+        .log-score-btn {
+            height: 36px;
+            padding: 0 16px;
+            background: var(--dark-button-cta-surface);
+            overflow: hidden;
+            border-radius: 4px;
+            justify-content: center;
+            align-items: center;
+            display: flex;
+            cursor: pointer;
+            border: none;
+            color: var(--dark-button-cta-text-icon);
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 16px;
+        }
+
+        .log-score-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .table-container {
+            margin: 24px 48px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: flex;
+            border-bottom: 1px var(--light-border-divider) solid;
+        }
+
+        .table-header-cell {
+            padding: 6px 16px;
+            color: var(--light-collection-header-text);
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 20px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .table-header-cell:hover {
+            background: rgba(0,0,0,0.03);
+        }
+
+        .table-row {
+            display: flex;
+            border-bottom: 1px var(--light-border-divider) solid;
+        }
+
+        .table-row:last-child {
+            border-bottom: none;
+        }
+
+        .table-cell {
+            padding: 14px 16px;
+            color: var(--light-text-icon-primary);
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .date-cell {
+            flex: 0 0 120px;
+        }
+
+        .location-cell {
+            flex: 1;
+        }
+
+        .score-cell {
+            flex: 0 0 100px;
+            justify-content: space-between;
+        }
+
+        .score-indicator {
+            width: 16px;
+            height: 16px;
+            border-radius: 9999px;
+            border: 2px solid transparent;
+        }
+
+        .score-indicator.correct {
+            border-color: black;
+        }
+
+        .day-divider {
+            height: 1px;
+            background-color: var(--light-border-divider);
+            margin: 4px 0;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 800px;
+            border-radius: 5px;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: black;
+        }
+
+        .helpers-section {
+            margin: 15px 0;
+            padding: 10px;
+            background: #f0f8ff;
+            border-radius: 5px;
+            border: 1px solid #cce5ff;
+        }
+
+        .helper-checkbox {
+            margin-right: 10px;
+        }
+
+        .helper-label {
+            margin-right: 15px;
+        }
+
+        .add-player-btn {
+            background: #93C47D;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-title">All scores</div>
+    <button class="log-score-btn" onclick="openEntryForm()">Log Score</button>
+</div>
+
+<div class="table-container">
+    <div class="table-header">
+        <div class="table-header-cell date-cell" onclick="sortTable('date')">
+            Date
+        </div>
+        <div class="table-header-cell location-cell" onclick="sortTable('location1')">
+            Location 1
+        </div>
+        <div class="table-header-cell score-cell" onclick="sortTable('score1')">
+            Score 1
+        </div>
+        <div class="table-header-cell location-cell" onclick="sortTable('location2')">
+            Location 2
+        </div>
+        <div class="table-header-cell score-cell" onclick="sortTable('score2')">
+            Score 2
+        </div>
+        <div class="table-header-cell location-cell" onclick="sortTable('location3')">
+            Location 3
+        </div>
+        <div class="table-header-cell score-cell" onclick="sortTable('score3')">
+            Score 3
+        </div>
+        <div class="table-header-cell location-cell" onclick="sortTable('location4')">
+            Location 4
+        </div>
+        <div class="table-header-cell score-cell" onclick="sortTable('score4')">
+            Score 4
+        </div>
+        <div class="table-header-cell location-cell" onclick="sortTable('location5')">
+            Location 5
+        </div>
+        <div class="table-header-cell score-cell" onclick="sortTable('score5')">
+            Score 5
+        </div>
+        <div class="table-header-cell score-cell" onclick="sortTable('total')">
+            Total
+        </div>
+        <div class="table-header-cell score-cell" onclick="sortTable('average')">
+            Average
+        </div>
+        <div class="table-header-cell" style="flex: 0 0 60px;">
+            Actions
+        </div>
+    </div>
+    <div id="scoreTable">
+        <!-- Table rows will be inserted here -->
+    </div>
+</div>
+
+<!-- Entry Form Modal -->
+<div id="entryModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeEntryForm()">&times;</span>
+        <h2>Log New Score</h2>
+        <form>
+            Date: <input type="date" id="dateField"><br><br>
+            <div id="rounds">
+                <script>
+                    for (let i=1; i<=5; i++){
+                        document.write(`Round ${i}: City: <input type="text" id="city${i}" placeholder="City"> `);
+                        document.write(`Country: <input type="text" id="country${i}" placeholder="Country"> `);
+                        document.write(`Score: <input type="number" id="score${i}" placeholder="Score"> `);
+                        document.write(`Country Correct? <input type="checkbox" id="correct${i}"><br>`);
+                    }
+                </script>
+            </div>
+
+            <div class="helpers-section">
+                <h3>Helpers (select who helped today):</h3>
+                <div id="helpersContainer">
+                    <!-- Helper checkboxes will be rendered here -->
+                </div>
+            </div>
+
+            Notes: <input type="text" id="notesField" placeholder="Optional notes"><br><br>
+            <button type="button" onclick="writeData()">Submit</button>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeEditModal()">&times;</span>
+        <h2>Edit Entry</h2>
+        <form>
+            Date: <input type="date" id="editDateField"><br><br>
+            <div id="editRounds">
+                <script>
+                    for (let i=1; i<=5; i++){
+                        document.write(`
+                            <div>
+                                <strong>Round ${i}:</strong><br>
+                                City: <input type="text" id="editCity${i}" placeholder="City"><br>
+                                Country: <input type="text" id="editCountry${i}" placeholder="Country"><br>
+                                Score: <input type="number" id="editScore${i}" placeholder="Score"><br>
+                                Country Correct? <input type="checkbox" id="editCorrect${i}">
+                            </div>
+                            <br>
+                        `);
+                    }
+                </script>
+            </div>
+
+            <div class="helpers-section">
+                <h3>Helpers (select who helped this day):</h3>
+                <div id="editHelpersContainer">
+                    <!-- Helper checkboxes will be rendered here -->
+                </div>
+            </div>
+
+            Notes: <input type="text" id="editNotesField" placeholder="Optional notes"><br><br>
+            <button type="button" onclick="saveEditedEntry()">Save Changes</button>
+            <button type="button" onclick="deleteEntry()" style="background: #CD4025; margin-left: 10px;">Delete Entry</button>
+            <button type="button" onclick="closeEditModal()" style="background: #888; margin-left: 10px;">Cancel</button>
+        </form>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-analytics.js";
+    import { getDatabase, ref, push, set, onValue, remove } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
+
+    // Firebase config
+    const firebaseConfig = {
+        apiKey: "AIzaSyB4ljVHh-MoFewxQLbQ3S-8WmVcVj1zq9A",
+        authDomain: "geo-tech-logger.firebaseapp.com",
+        projectId: "geo-tech-logger",
+        storageBucket: "geo-tech-logger.appspot.com",
+        messagingSenderId: "1076487320427",
+        appId: "1:1076487320427:web:a1474b99b8b3b9d4c7d22e",
+        measurementId: "G-BGQWLNGW7M",
+        databaseURL: "https://geo-tech-logger-default-rtdb.firebaseio.com/"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const db = getDatabase(app);
+
+    // Country list
+    const countries = [
+        "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia",
+        "Austria", "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin",
+        "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi",
+        "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Central African Republic", "Chad", "Chile", "China", "Colombia",
+        "Comoros", "Congo", "Costa Rica", "Côte d'Ivoire", "Croatia", "Cuba", "Cyprus", "Czech Republic", "Denmark", "Djibouti",
+        "Dominica", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia",
+        "Eswatini", "Ethiopia", "Fiji", "Finland", "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece",
+        "Grenada", "Guatemala", "Guinea", "Guinea-Bissau", "Guyana", "Haiti", "Honduras", "Hungary", "Iceland", "India",
+        "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya",
+        "Kiribati", "Korea, North", "Korea, South", "Kosovo", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho",
+        "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali",
+        "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia",
+        "Montenegro", "Morocco", "Mozambique", "Myanmar", "Namibia", "Nauru", "Nepal", "Netherlands", "New Zealand", "Nicaragua",
+        "Niger", "Nigeria", "North Macedonia", "Norway", "Oman", "Pakistan", "Palau", "Palestine", "Panama", "Papua New Guinea",
+        "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Qatar", "Romania", "Russia", "Rwanda", "Saint Kitts and Nevis",
+        "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Principe", "Saudi Arabia",
+        "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Somalia",
+        "South Africa", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland", "Syria", "Taiwan",
+        "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo", "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey",
+        "Turkmenistan", "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay",
+        "Uzbekistan", "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe"
+    ];
+
+    // Global variables
+    let allEntries = [];
+    let currentSort = { column: 'date', direction: 'desc' };
+
+    // Get color for score indicator
+    function getScoreColor(score, isCorrect) {
+        // Calculate hue between red (0) and green (120) based on score
+        const hue = (score / 5000) * 120;
+        return `hsl(${hue}, 80%, 60%)`;
+    }
+
+    // Format date for display
+    function formatDate(dateString) {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+    }
+
+    // Load players from Firebase
+    function loadPlayers() {
+        const playersRef = ref(db, "Players");
+        onValue(playersRef, snapshot => {
+            const data = snapshot.val();
+            if (data) {
+                window.playersList = data;
+                renderHelperPlayers();
+                if (window.editModalOpen) {
+                    renderEditHelperPlayers();
+                }
+            } else {
+                window.playersList = [];
+            }
+        });
+    }
+
+    // Render helper players checkboxes
+    function renderHelperPlayers() {
+        const helpersContainer = document.getElementById('helpersContainer');
+        if (!helpersContainer) return;
+
+        helpersContainer.innerHTML = '';
+
+        window.playersList.forEach(player => {
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.id = `helper-${player}`;
+            checkbox.className = 'helper-checkbox';
+            checkbox.value = player;
+
+            const label = document.createElement('label');
+            label.htmlFor = `helper-${player}`;
+            label.className = 'helper-label';
+            label.textContent = player;
+
+            helpersContainer.appendChild(checkbox);
+            helpersContainer.appendChild(label);
+        });
+
+        // Add "Add new helper" option
+        const addNewContainer = document.createElement('div');
+        addNewContainer.className = 'player-input-container';
+        addNewContainer.innerHTML = `
+        <input type="text" id="newHelperInput" placeholder="New helper name">
+        <button class="add-player-btn" onclick="addNewHelper()">Add Helper</button>
+    `;
+        helpersContainer.appendChild(addNewContainer);
+    }
+
+    // Render helper players checkboxes for edit modal
+    function renderEditHelperPlayers() {
+        const helpersContainer = document.getElementById('editHelpersContainer');
+        if (!helpersContainer) return;
+
+        helpersContainer.innerHTML = '';
+
+        window.playersList.forEach(player => {
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.id = `editHelper-${player}`;
+            checkbox.className = 'helper-checkbox';
+            checkbox.value = player;
+
+            const label = document.createElement('label');
+            label.htmlFor = `editHelper-${player}`;
+            label.className = 'helper-label';
+            label.textContent = player;
+
+            helpersContainer.appendChild(checkbox);
+            helpersContainer.appendChild(label);
+        });
+
+        // Add "Add new helper" option
+        const addNewContainer = document.createElement('div');
+        addNewContainer.className = 'player-input-container';
+        addNewContainer.innerHTML = `
+        <input type="text" id="editNewHelperInput" placeholder="New helper name">
+        <button class="add-player-btn" onclick="addNewEditHelper()">Add Helper</button>
+    `;
+        helpersContainer.appendChild(addNewContainer);
+    }
+
+    // Add a new helper to the list
+    function addNewHelper() {
+        const newHelperInput = document.getElementById('newHelperInput');
+        const playerName = newHelperInput.value.trim();
+
+        if (!playerName) return;
+
+        // Add to local list
+        if (!window.playersList.includes(playerName)) {
+            window.playersList.push(playerName);
+            window.playersList.sort();
+
+            // Save to Firebase
+            const playersRef = ref(db, "Players");
+            set(playersRef, window.playersList)
+                .then(() => {
+                    console.log("Helper added successfully");
+                    newHelperInput.value = '';
+                    renderHelperPlayers();
+                })
+                .catch(err => console.error("Failed to add helper: " + err));
+        }
+    }
+
+    // Add a new helper to the list from edit modal
+    function addNewEditHelper() {
+        const newHelperInput = document.getElementById('editNewHelperInput');
+        const playerName = newHelperInput.value.trim();
+
+        if (!playerName) return;
+
+        // Add to local list
+        if (!window.playersList.includes(playerName)) {
+            window.playersList.push(playerName);
+            window.playersList.sort();
+
+            // Save to Firebase
+            const playersRef = ref(db, "Players");
+            set(playersRef, window.playersList)
+                .then(() => {
+                    console.log("Helper added successfully");
+                    newHelperInput.value = '';
+                    renderEditHelperPlayers();
+                })
+                .catch(err => console.error("Failed to add helper: " + err));
+        }
+    }
+
+    // Write new entry
+    function writeData() {
+        const date = document.getElementById("dateField").value;
+        const notes = document.getElementById("notesField").value;
+        const rounds = [];
+
+        // Get selected helpers
+        const helpers = [];
+        const helperCheckboxes = document.querySelectorAll('.helper-checkbox:checked');
+        helperCheckboxes.forEach(checkbox => {
+            helpers.push(checkbox.value);
+        });
+
+        for (let i = 1; i <= 5; i++) {
+            const city = document.getElementById(`city${i}`).value;
+            const country = document.getElementById(`country${i}`).value;
+            const score = parseFloat(document.getElementById(`score${i}`).value) || 0;
+            const countryCorrect = document.getElementById(`correct${i}`).checked;
+            const location = `${city}, ${country}`;
+            rounds.push({ location, score, countryCorrect });
+        }
+
+        const total = rounds.reduce((sum, r) => sum + r.score, 0);
+        const average = (total / rounds.length).toFixed(1);
+
+        const newRef = push(ref(db, "Entries"));
+        set(newRef, { date, rounds, total, average, notes, helpers })
+            .then(() => {
+                alert("Data saved successfully!");
+                document.querySelector("form").reset();
+                // Clear helper checkboxes
+                document.querySelectorAll('.helper-checkbox').forEach(cb => cb.checked = false);
+                closeEntryForm();
+            })
+            .catch(err => alert("Failed: " + err));
+    }
+
+    // Open entry form modal
+    function openEntryForm() {
+        document.getElementById('entryModal').style.display = 'block';
+    }
+
+    // Close entry form modal
+    function closeEntryForm() {
+        document.getElementById('entryModal').style.display = 'none';
+    }
+
+    // Open edit modal for a specific entry
+    function openEditModal(entryId, entryData) {
+        window.editModalOpen = true;
+        window.currentEditId = entryId;
+
+        // Populate modal fields
+        document.getElementById('editDateField').value = entryData.date;
+        document.getElementById('editNotesField').value = entryData.notes || '';
+
+        // Populate rounds
+        for (let i = 1; i <= 5; i++) {
+            const round = entryData.rounds[i-1] || { location: '', score: 0, countryCorrect: false };
+            const [city, country] = round.location.split(', ').concat(['', '']);
+
+            document.getElementById(`editCity${i}`).value = city;
+            document.getElementById(`editCountry${i}`).value = country;
+            document.getElementById(`editScore${i}`).value = round.score;
+            document.getElementById(`editCorrect${i}`).checked = round.countryCorrect;
+        }
+
+        // Populate helpers
+        document.querySelectorAll('#editHelpersContainer .helper-checkbox').forEach(cb => {
+            cb.checked = entryData.helpers && entryData.helpers.includes(cb.value);
+        });
+
+        // Show modal
+        document.getElementById('editModal').style.display = 'block';
+
+        // Render helpers for edit modal
+        renderEditHelperPlayers();
+
+        // Set helpers if they exist
+        if (entryData.helpers) {
+            entryData.helpers.forEach(helper => {
+                const checkbox = document.getElementById(`editHelper-${helper}`);
+                if (checkbox) checkbox.checked = true;
+            });
+        }
+    }
+
+    // Close edit modal
+    function closeEditModal() {
+        window.editModalOpen = false;
+        document.getElementById('editModal').style.display = 'none';
+    }
+
+    // Save edited entry
+    function saveEditedEntry() {
+        const entryId = window.currentEditId;
+        const date = document.getElementById('editDateField').value;
+        const notes = document.getElementById('editNotesField').value;
+        const rounds = [];
+
+        // Get selected helpers
+        const helpers = [];
+        const helperCheckboxes = document.querySelectorAll('#editHelpersContainer .helper-checkbox:checked');
+        helperCheckboxes.forEach(checkbox => {
+            helpers.push(checkbox.value);
+        });
+
+        for (let i = 1; i <= 5; i++) {
+            const city = document.getElementById(`editCity${i}`).value;
+            const country = document.getElementById(`editCountry${i}`).value;
+            const score = parseFloat(document.getElementById(`editScore${i}`).value) || 0;
+            const countryCorrect = document.getElementById(`editCorrect${i}`).checked;
+            const location = `${city}, ${country}`;
+            rounds.push({ location, score, countryCorrect });
+        }
+
+        const total = rounds.reduce((sum, r) => sum + r.score, 0);
+        const average = (total / rounds.length).toFixed(1);
+
+        const entryRef = ref(db, `Entries/${entryId}`);
+        set(entryRef, { date, rounds, total, average, notes, helpers })
+            .then(() => {
+                alert("Entry updated successfully!");
+                closeEditModal();
+            })
+            .catch(err => alert("Failed to update: " + err));
+    }
+
+    // Delete entry
+    function deleteEntry() {
+        if (confirm("Are you sure you want to delete this entry? This cannot be undone.")) {
+            const entryId = window.currentEditId;
+            const entryRef = ref(db, `Entries/${entryId}`);
+            remove(entryRef)
+                .then(() => {
+                    alert("Entry deleted successfully!");
+                    closeEditModal();
+                })
+                .catch(err => alert("Failed to delete: " + err));
+        }
+    }
+
+    // Sort table by column
+    function sortTable(column) {
+        if (currentSort.column === column) {
+            // Toggle direction if same column
+            currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+        } else {
+            // New column, default to ascending
+            currentSort.column = column;
+            currentSort.direction = 'asc';
+        }
+
+        // Sort the entries
+        allEntries.sort((a, b) => {
+            let valueA, valueB;
+
+            if (column === 'date') {
+                valueA = new Date(a.date);
+                valueB = new Date(b.date);
+            } else if (column === 'total') {
+                valueA = a.total;
+                valueB = b.total;
+            } else if (column === 'average') {
+                valueA = parseFloat(a.average);
+                valueB = parseFloat(b.average);
+            } else if (column.startsWith('score')) {
+                const roundIndex = parseInt(column.replace('score', '')) - 1;
+                valueA = a.rounds[roundIndex]?.score || 0;
+                valueB = b.rounds[roundIndex]?.score || 0;
+            } else if (column.startsWith('location')) {
+                const roundIndex = parseInt(column.replace('location', '')) - 1;
+                valueA = a.rounds[roundIndex]?.location || '';
+                valueB = b.rounds[roundIndex]?.location || '';
+            }
+
+            if (currentSort.direction === 'asc') {
+                return valueA > valueB ? 1 : -1;
+            } else {
+                return valueA < valueB ? 1 : -1;
+            }
+        });
+
+        // Re-render the table
+        renderTable();
+    }
+
+    // Render the table with entries
+    function renderTable() {
+        const table = document.getElementById("scoreTable");
+        table.innerHTML = "";
+
+        let lastDate = null;
+
+        allEntries.forEach(entry => {
+            // Add date divider if this is a new date
+            if (lastDate !== entry.date) {
+                if (lastDate !== null) {
+                    const divider = document.createElement('div');
+                    divider.className = 'day-divider';
+                    table.appendChild(divider);
+                }
+                lastDate = entry.date;
+            }
+
+            const row = document.createElement('div');
+            row.className = 'table-row';
+
+            // Date cell
+            const dateCell = document.createElement('div');
+            dateCell.className = 'table-cell date-cell';
+            dateCell.textContent = formatDate(entry.date);
+            row.appendChild(dateCell);
+
+            // Round cells (location and score)
+            for (let i = 0; i < 5; i++) {
+                const round = entry.rounds[i] || { location: '', score: 0, countryCorrect: false };
+
+                // Location cell
+                const locationCell = document.createElement('div');
+                locationCell.className = 'table-cell location-cell';
+                locationCell.textContent = round.location;
+                row.appendChild(locationCell);
+
+                // Score cell
+                const scoreCell = document.createElement('div');
+                scoreCell.className = 'table-cell score-cell';
+                scoreCell.textContent = round.score;
+
+                // Score indicator
+                const indicator = document.createElement('div');
+                indicator.className = 'score-indicator';
+                if (round.countryCorrect) {
+                    indicator.classList.add('correct');
+                }
+                indicator.style.backgroundColor = getScoreColor(round.score, round.countryCorrect);
+
+                scoreCell.appendChild(indicator);
+                row.appendChild(scoreCell);
+            }
+
+            // Total cell
+            const totalCell = document.createElement('div');
+            totalCell.className = 'table-cell score-cell';
+            totalCell.textContent = entry.total;
+            row.appendChild(totalCell);
+
+            // Average cell
+            const averageCell = document.createElement('div');
+            averageCell.className = 'table-cell score-cell';
+            averageCell.textContent = entry.average;
+            row.appendChild(averageCell);
+
+            // Actions cell
+            const actionsCell = document.createElement('div');
+            actionsCell.className = 'table-cell';
+            actionsCell.style.flex = '0 0 60px';
+
+            const editButton = document.createElement('button');
+            editButton.className = 'edit-btn';
+            editButton.textContent = 'Edit';
+            editButton.onclick = () => openEditModal(entry.id, entry);
+            actionsCell.appendChild(editButton);
+
+            row.appendChild(actionsCell);
+
+            table.appendChild(row);
+        });
+    }
+
+    // Display data and summary
+    function displayData() {
+        const entriesRef = ref(db, "Entries");
+        onValue(entriesRef, snapshot => {
+            const data = snapshot.val();
+            if (!data) {
+                document.getElementById("scoreTable").innerHTML = "<div class='table-row'><div class='table-cell'>No entries yet</div></div>";
+                return;
+            }
+
+            // Convert to array and add id
+            allEntries = Object.entries(data).map(([id, entry]) => {
+                return { id, ...entry };
+            });
+
+            // Sort by date descending by default
+            allEntries.sort((a, b) => new Date(b.date) - new Date(a.date));
+            currentSort = { column: 'date', direction: 'desc' };
+
+            // Render the table
+            renderTable();
+        });
+    }
+
+    // Initialize when page loads
+    window.onload = function() {
+        loadPlayers();
+        displayData();
+
+        // Close modals when clicking on X
+        document.querySelectorAll('.close').forEach(closeBtn => {
+            closeBtn.addEventListener('click', function() {
+                this.closest('.modal').style.display = 'none';
+            });
+        });
+
+        // Close modals when clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        });
+    };
+
+    window.writeData = writeData;
+    window.addNewHelper = addNewHelper;
+    window.addNewEditHelper = addNewEditHelper;
+    window.openEditModal = openEditModal;
+    window.closeEditModal = closeEditModal;
+    window.saveEditedEntry = saveEditedEntry;
+    window.deleteEntry = deleteEntry;
+    window.openEntryForm = openEntryForm;
+    window.closeEntryForm = closeEntryForm;
+    window.sortTable = sortTable;
+</script>
+</body>
+</html>

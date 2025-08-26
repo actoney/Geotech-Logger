@@ -333,18 +333,6 @@
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-analytics.js";
     import { getDatabase, ref, push, set, onValue, remove } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
 
-    // Firebase config
-    const firebaseConfig = {
-        apiKey: "AIzaSyB4ljVHh-MoFewxQLbQ3S-8WmVcVj1zq9A",
-        authDomain: "geo-tech-logger.firebaseapp.com",
-        projectId: "geo-tech-logger",
-        storageBucket: "geo-tech-logger.appspot.com",
-        messagingSenderId: "1076487320427",
-        appId: "1:1076487320427:web:a1474b99b8b3b9d4c7d22e",
-        measurementId: "G-BGQWLNGW7M",
-        databaseURL: "https://geo-tech-logger-default-rtdb.firebaseio.com/"
-    };
-
     const app = initializeApp(firebaseConfig);
     const analytics = getAnalytics(app);
     const db = getDatabase(app);
